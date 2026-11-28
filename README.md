@@ -6,6 +6,8 @@
 
 Built with Next.js and Firebase as the final project of the Frontend Engineer Bootcamp.
 
+### 🔗 [Live demo: lokamart-beige.vercel.app](https://lokamart-beige.vercel.app)
+
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
