@@ -34,11 +34,11 @@ Each role has its own dashboard, and every page is protected so users only see w
 | **Login**              | Email and password login, redirect by role, "Keep me signed in"                             | ✅ Done        |
 | **Forgot password**    | Password reset by email                                                                     | ✅ Done        |
 | **Route protection**   | Customer-only and seller-only pages                                                         | ✅ Done        |
-| **Seller dashboard**   | Add products, filter by category, search by name, pagination, bulk delete with confirmation | 🚧 In progress |
-| **Customer dashboard** | 10 recommended products and the full product list                                           | 🚧 In progress |
-| **Product detail**     | Image, price, stock, description, and add to cart with stock check                          | 🚧 In progress |
-| **Cart**               | Update quantities, remove items, highlight items with insufficient stock, purchase          | 🚧 In progress |
-| **Order history**      | Past orders grouped by order ID with line totals and order totals                           | 🚧 In progress |
+| **Seller dashboard**   | Add products, filter by category, search by name, pagination, bulk delete with confirmation | ✅ Done        |
+| **Customer dashboard** | 10 recommended products and the full product list                                           | ✅ Done        |
+| **Product detail**     | Image, price, stock, description, and add to cart with stock check                          | ✅ Done        |
+| **Cart**               | Update quantities, remove items, highlight items with insufficient stock, purchase          | ✅ Done        |
+| **Order history**      | Past orders grouped by order ID with line totals and order totals                           | ✅ Done        |
 
 ## 🧰 Tech Stack
 
@@ -76,6 +76,18 @@ NEXT_PUBLIC_FIREBASE_APP_ID=
 
 In the Firebase console, enable **Email/Password** sign-in and create a **Firestore** database.
 
+Then publish the security rules: open `firestore.rules`, copy its contents into Firebase console → Firestore → **Rules**, and click **Publish**.
+
+### Optional: add sample products
+
+Register a seller account in the app, then run:
+
+```bash
+node scripts/seed-products.mjs seller@example.com "seller-password"
+```
+
+This adds 20 sample products (with placeholder photos) to that seller's store.
+
 ### 3. Run the app
 
 ```bash
@@ -102,10 +114,13 @@ src/
 │   ├── (auth)/        # /login, /register, /forgot-password
 │   ├── (customer)/    # customer-only pages
 │   └── (seller)/      # seller-only pages
-├── components/        # shared UI: Button, Input, Modal, ProductCard, Header, Logo, Icon
+├── components/        # shared UI (Button, Input, Modal, ProductCard, Header, Logo, Icon)
+│   ├── seller/        # seller dashboard: table, filters, add/delete modals
+│   └── customer/      # dashboard, product detail, cart, order history
 ├── contexts/          # AuthContext (current user and role)
 ├── constants/         # product categories, default images
-└── lib/               # Firebase setup, validation, formatRupiah, routes
+├── hooks/             # useCart (live cart of the logged-in customer)
+└── lib/               # Firebase setup, data access (products, cart, orders), validation, formatRupiah
 ```
 
 ## 🗃️ Data Model
@@ -118,6 +133,8 @@ src/
 | `orders/{orderId}`              | Completed purchases with a copy of each purchased item              |
 
 Prices are stored as plain numbers and displayed in Indonesian Rupiah.
+
+A purchase runs in a single Firestore **transaction**: it re-checks the stock of every item, lowers the stock, creates the order and empties the cart, so stock can never go below zero.
 
 ## 🧪 Testing
 

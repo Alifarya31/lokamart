@@ -7,7 +7,8 @@ import { stockLabel } from "@/components/seller/StockBadge";
 import { formatRupiah } from "@/lib/formatRupiah";
 
 // Confirmation before deleting one or more products (section c "Delete product").
-export default function DeleteConfirmModal({ open, products, onCancel, onConfirm }) {
+// `busy` disables both buttons while the delete is running.
+export default function DeleteConfirmModal({ open, products, onCancel, onConfirm, busy = false }) {
   const count = products.length;
   const noun = count === 1 ? "product" : "products";
 
@@ -21,12 +22,12 @@ export default function DeleteConfirmModal({ open, products, onCancel, onConfirm
       description={`This cannot be undone. The ${noun} will be removed from your store.`}
       footer={
         <>
-          <Button variant="secondary" onClick={onCancel}>
+          <Button variant="secondary" onClick={onCancel} disabled={busy}>
             Cancel
           </Button>
-          <Button variant="danger" onClick={onConfirm}>
+          <Button variant="danger" onClick={onConfirm} disabled={busy}>
             <Icon name="delete" className="h-[18px] w-[18px]" />
-            Delete {count} {noun}
+            {busy ? "Deleting…" : `Delete ${count} ${noun}`}
           </Button>
         </>
       }

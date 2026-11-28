@@ -6,7 +6,8 @@ const navItemClass = "flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm fon
 
 // Seller navigation from the Stitch dashboard. Only "Products" exists in the requirements.
 // On small screens it collapses into a top bar.
-export default function SellerSidebar({ productsHref = "/seller", onLogout }) {
+// `email` (the logged-in seller) is shown above Log out.
+export default function SellerSidebar({ productsHref = "/seller", email, onLogout }) {
   const logoutButton = (
     <button
       type="button"
@@ -33,7 +34,22 @@ export default function SellerSidebar({ productsHref = "/seller", onLogout }) {
             </Link>
           </nav>
         </div>
-        <div className="px-3">{logoutButton}</div>
+        <div className="flex flex-col gap-2 px-3">
+          {email && (
+            <div className="flex items-center gap-3 rounded-xl bg-surface px-3 py-2.5">
+              <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-white">
+                <Icon name="storefront" className="h-[18px] w-[18px]" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs text-muted">Signed in as</p>
+                <p className="truncate text-sm font-semibold text-ink" title={email}>
+                  {email}
+                </p>
+              </div>
+            </div>
+          )}
+          {logoutButton}
+        </div>
       </aside>
 
       <div className="sticky top-0 z-40 flex h-16 items-center justify-between border-b border-line bg-white px-4 lg:hidden">

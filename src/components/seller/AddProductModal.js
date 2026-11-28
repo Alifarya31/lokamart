@@ -25,7 +25,9 @@ function FieldError({ id, message }) {
 
 // Section c "Add new product". onSave receives { name, category, price, stock, description, imageFile, imageUrl }
 // with price/stock as numbers. imageUrl is "" when no image was chosen, so the default image is shown.
-export default function AddProductModal({ open, onClose, onSave }) {
+// onSave may be async; returning false (e.g. a failed save) keeps the form filled so nothing is lost.
+// `saving` disables the buttons while saving, and `error` shows a save error above the form.
+export default function AddProductModal({ open, onClose, onSave, saving = false, error = "" }) {
   const ids = { image: useId(), category: useId(), description: useId() };
   const [form, setForm] = useState(EMPTY_FORM);
   const [errors, setErrors] = useState({});
@@ -58,13 +60,13 @@ export default function AddProductModal({ open, onClose, onSave }) {
     setForm({ ...form, imageFile: null, imagePreview: "" });
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     const validationErrors = validateProduct(form);
     setErrors(validationErrors);
     if (Object.keys(validationErrors).length > 0) return;
 
-    onSave({
+    const result = await onSave({
       name: form.name.trim(),
       category: form.category,
       price: Number(form.price),
@@ -73,7 +75,8 @@ export default function AddProductModal({ open, onClose, onSave }) {
       imageFile: form.imageFile,
       imageUrl: form.imagePreview,
     });
-    // Keep the preview URL alive: the saved product now displays it.
+    if (result === false) return;
+    // Keep the preview URL alive: the saved product may display it.
     setForm(EMPTY_FORM);
     setErrors({});
   };
@@ -88,17 +91,23 @@ export default function AddProductModal({ open, onClose, onSave }) {
       description="Fill in the details below to list a product in your store."
       footer={
         <>
-          <Button variant="secondary" onClick={handleClose}>
+          <Button variant="secondary" onClick={handleClose} disabled={saving}>
             Cancel
           </Button>
-          <Button type="submit" form="add-product-form">
+          <Button type="submit" form="add-product-form" disabled={saving}>
             <Icon name="check" className="h-[18px] w-[18px]" />
-            Save product
+            {saving ? "Saving…" : "Save product"}
           </Button>
         </>
       }
     >
       <form id="add-product-form" onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
+        {error && (
+          <p role="alert" className="flex items-center gap-2 rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">
+            <Icon name="error" />
+            {error}
+          </p>
+        )}
         <div className="flex flex-col gap-1.5">
           <span className="text-xs font-medium text-ink">Product image</span>
           {form.imagePreview ? (

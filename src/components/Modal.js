@@ -11,17 +11,24 @@ export default function Modal({ open, onClose, title, description, icon, tone = 
   const titleId = useId();
   const descriptionId = useId();
   const dialogRef = useRef(null);
+  // Latest onClose, read by the Escape handler. Parents often pass a new onClose function on every
+  // render; if the effect below depended on it, it would re-run on each keystroke in a form inside the
+  // modal and move focus back to the dialog, so the customer could only type one character at a time.
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
 
   useEffect(() => {
     if (!open) return;
 
-    dialogRef.current?.focus();
+    dialogRef.current?.focus(); // only when the modal opens
     const handleKeyDown = (event) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") onCloseRef.current();
     };
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 

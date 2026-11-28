@@ -68,3 +68,31 @@ describe("Modal header options", () => {
     expect(screen.getByRole("dialog")).toHaveClass("max-w-2xl");
   });
 });
+
+describe("Modal focus", () => {
+  it("keeps focus in a field while typing, even when the parent passes a new onClose each render", () => {
+    const { useState } = require("react");
+    const { fireEvent, render, screen } = require("@testing-library/react");
+
+    function Form() {
+      const [value, setValue] = useState("");
+      return (
+        // A new onClose function on every render, like most parents pass.
+        <Modal open title="Add product" onClose={() => {}}>
+          <label>
+            Name
+            <input value={value} onChange={(event) => setValue(event.target.value)} />
+          </label>
+        </Modal>
+      );
+    }
+
+    render(<Form />);
+    const input = screen.getByLabelText("Name");
+    input.focus();
+    fireEvent.change(input, { target: { value: "M" } });
+    fireEvent.change(input, { target: { value: "Ma" } });
+    expect(input).toHaveFocus();
+    expect(input).toHaveValue("Ma");
+  });
+});
